@@ -1,98 +1,344 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, {use, useEffect, useMemo, useState} from "react";
+import {
+Text,
+View,
+FlatList,
+StyleSheet,
+ActivityIndicator,
+TouchableOpacity,
+TextInput,
+Modal,
+} from 'react-native'
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+// tipo da lsita 
 
-export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+type Listas = {
+  nome: string 
+  idade: string 
+  objetivo: string 
+  descricao: string 
+  tempo: string
+}
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+// função do app 
+
+export default function App(){
+  const [alunos, setAlunos] = useState<Listas[]>([]);
+
+  const [carregando, setCarregando] = useState(false);
+
+  const [buscarAlunos, setBuscarAlunos] = useState('');
+
+  const [modalVisivel, setModalVisivel] = useState(false);
+
+  const [nome, setNome] = useState('');
+
+  const [idade, setIdade] = useState('');
+
+  const [objetivo, setObjetivo] = useState('');
+
+  const [descricao, setDescricao] = useState('');
+
+  const [tempo, setTempo] = useState('');
+
+
+
+  useEffect(() => {
+
+  setCarregando(true)
+
+  setTimeout(() => {
+
+    setAlunos([
+      {
+        nome: 'Carlos',
+        idade: '22',
+        objetivo: 'Hipertrofia',
+        descricao: 'Treino pesado',
+        tempo: '1 ano'
+      },
+
+      {
+        nome: 'Ana',
+        idade: '19',
+        objetivo: 'Emagrecimento',
+        descricao: 'Treino funcional',
+        tempo: '6 meses'
+      }
+    ])
+
+    setCarregando(false)
+
+  }, 2000)
+
+  }, [])
+
+  const alunosFiltrados = useMemo(() => {
+    return alunos.filter((item) => 
+      item.nome.toLocaleLowerCase().includes(
+        buscarAlunos.toLowerCase()
+      )
+    );
+  }, [buscarAlunos, alunos])
+
+  function adicionarAlunos(){
+    
+    const novoAluno = {
+      nome,
+      idade,
+      objetivo,
+      descricao,
+      tempo,
+    }
+
+    setAlunos((prev) => [...prev, novoAluno]);
+
+    setModalVisivel(false);
+
+    setNome('');
+    setIdade('');
+    setObjetivo('');
+    setDescricao('');
+    setTempo('');
+
+  }
+
+   return (
+
+    <View style={styles.container}>
+
+      <Text style={styles.titulo}>
+        Lista da Academia
+      </Text>
+
+      {/* busca */}
+
+      <TextInput
+        placeholder="Buscar aluno..."
+        style={styles.input}
+        value={buscarAlunos}
+        onChangeText={setBuscarAlunos}
+      />
+
+      {/* botão adicionar */}
+
+      <TouchableOpacity
+        style={styles.botao}
+        onPress={() => setModalVisivel(true)}
+      >
+
+        <Text style={styles.textoBotao}>
+          Adicionar
+        </Text>
+
+      </TouchableOpacity>
+
+      {/* loading ou lista */}
+
+      {
+        carregando ? (
+
+          <ActivityIndicator size="large" />
+
+        ) : (
+
+          <FlatList
+            data={alunosFiltrados}
+            keyExtractor={(item, index) => index.toString()}
+
+            renderItem={({ item }) => (
+
+              <View style={styles.card}>
+
+                <Text style={styles.texto}>
+                  Nome: {item.nome}
+                </Text>
+
+                <Text style={styles.texto}>
+                  Idade: {item.idade}
+                </Text>
+
+                <Text style={styles.texto}>
+                  Objetivo: {item.objetivo}
+                </Text>
+
+                <Text style={styles.texto}>
+                  Descrição: {item.descricao}
+                </Text>
+
+                <Text style={styles.texto}>
+                  Tempo: {item.tempo}
+                </Text>
+
+              </View>
+
+            )}
+          />
+
+        )
+      }
+
+      {/* modal */}
+
+      <Modal
+        visible={modalVisivel}
+        animationType="slide"
+      >
+
+        <View style={styles.modal}>
+
+          <Text style={styles.tituloModal}>
+            Novo Aluno
+          </Text>
+
+          <TextInput
+            placeholder="Nome"
+            style={styles.input}
+            value={nome}
+            onChangeText={setNome}
+          />
+
+          <TextInput
+            placeholder="Idade"
+            style={styles.input}
+            value={idade}
+            keyboardType="numeric"
+
+            onChangeText={(texto) => {
+              const apenasNumeros = texto.replace(/[^0-9]/g, '')
+
+              setIdade(apenasNumeros)
+            }}
+          />
+
+          <TextInput
+            placeholder="Objetivo"
+            style={styles.input}
+            value={objetivo}
+            onChangeText={setObjetivo}
+          />
+
+          <TextInput
+            placeholder="Descrição"
+            style={styles.input}
+            value={descricao}
+            onChangeText={setDescricao}
+          />
+
+          <TextInput
+            placeholder="Tempo de treino"
+            style={styles.input}
+            value={tempo}
+            onChangeText={setTempo}
+          />
+
+          {/* salvar */}
+
+          <TouchableOpacity
+            style={styles.botao}
+            onPress={adicionarAlunos}
+          >
+
+            <Text style={styles.textoBotao}>
+              Salvar
+            </Text>
+
+          </TouchableOpacity>
+
+          {/* fechar modal */}
+
+          <TouchableOpacity
+            style={styles.botaoFechar}
+            onPress={() => setModalVisivel(false)}
+          >
+
+            <Text style={styles.textoBotao}>
+              Fechar
+            </Text>
+
+          </TouchableOpacity>
+
+        </View>
+
+      </Modal>
+
+    </View>
   );
 }
 
+// estilos
+
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+
+  container: {
+    flex: 1,
+    padding: 20,
+    marginTop: 40,
+    backgroundColor: "#fff",
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+
+  titulo: {
+    fontSize: 28,
+    fontWeight: "bold",
+    marginBottom: 20,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+
+  tituloModal: {
+    fontSize: 24,
+    fontWeight: "bold",
+    marginBottom: 20,
+    textAlign: "center",
   },
-});
+
+  input: {
+    borderWidth: 1,
+    borderColor: "#ccc",
+    padding: 12,
+    borderRadius: 10,
+    marginBottom: 12,
+  },
+
+  botao: {
+    backgroundColor: "#000",
+    padding: 14,
+    borderRadius: 10,
+    alignItems: "center",
+    marginBottom: 10,
+  },
+
+  botaoFechar: {
+    backgroundColor: "#444",
+    padding: 14,
+    borderRadius: 10,
+    alignItems: "center",
+  },
+
+  textoBotao: {
+    color: "#fff",
+    fontWeight: "bold",
+    fontSize: 16,
+  },
+
+  card: {
+    backgroundColor: "#f2f2f2",
+    padding: 15,
+    borderRadius: 12,
+    marginBottom: 12,
+  },
+
+  texto: {
+    fontSize: 16,
+    marginBottom: 4,
+  },
+
+  modal: {
+    flex: 1,
+    justifyContent: "center",
+    padding: 20,
+    backgroundColor: "#fff",
+  },
+
+  });
+
+
+
